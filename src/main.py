@@ -31,10 +31,10 @@ engine = create_engine(sqliteUrl, connect_args=connectArgs)
 
 passwordHasher = PasswordHash.recommended()
 
-class DatabaseUserHit():
+class DatabaseUserHit(Enum):
     FULLHIT = auto()
     PARTHIT = auto()
-    MISS =  auto()
+    MISS = auto()
 
 
 def createDatabaseAndTables():
@@ -117,10 +117,8 @@ async def createAccount(request: Request, name: str = Form(...), email: str = Fo
     if re.search("[!-\\/:-@[-`{-~]", password) == None:
         return signupError(request=request, message="Password must be at least 1 special character", name=name, email=email,  status_code=400)
 
-
-    users = Users(name=name, email=email, password_hash=hashPassword(password))
-    lookForUser(email, password)
-    createUserAccount(users)
+    if lookForUser(email, password) == DatabaseUserHit.MISS:
+        createUserAccount(name=name, email=email, passwordHash=hashPassword(password))
     return RedirectResponse(url="/login", status_code=303)
 
 
@@ -132,27 +130,23 @@ def signupError(request: Request, message: str, name: str = "", email: str = "",
 def hashPassword(password: str):
     return passwordHasher.hash(password)
 
-def verifyPassword(plain_password, hashed_password):
-    return passwordHasher.verify(plain_password, hashed_password)
+def verifyPassword(plainPassword, hashedPassword):
+    return passwordHasher.verify(plainPassword, hashedPassword)
 
 def lookForUser(email: str, password: str):
-    databaseHit = DatabaseUserHit
     with Session(engine) as session:
         statement = select(Users).where(Users.email == email)
         results = session.exec(statement)
         if results:
             for user in results:
                 if verifyPassword(password, user.password_hash):
-                    print("full match")
-                    return DatabaseUserHit
+                    return DatabaseUserHit.FULLHIT
                 else:
-                    print("wrongpassword")
-                    return
-    print("non")
-    return
+                    return DatabaseUserHit.PARTHIT
+    return DatabaseUserHit.MISS
 
-def createUserAccount(user: Users):
-
+def createUserAccount(name, email, passwordHash):
+    user = Users(name=name, email=email, password_hash=hashPassword(passwordHash))
     with Session(engine) as session:
         session.add(user)
         session.commit()
