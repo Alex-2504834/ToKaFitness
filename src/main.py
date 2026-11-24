@@ -118,8 +118,12 @@ async def createAccount(request: Request, name: str = Form(...), email: str = Fo
         return signupError(request=request, message="Password must be at least 1 special character", name=name, email=email,  status_code=400)
 
     if lookForUser(email, password) == DatabaseUserHit.MISS:
-        createUserAccount(name=name, email=email, passwordHash=hashPassword(password))
-    return RedirectResponse(url="/login", status_code=303)
+        if createUserAccount(name=name, email=email, passwordHash=hashPassword(password)):
+            return RedirectResponse(url="/login", status_code=303)
+        else: 
+            return signupError(request=request, message="Could not create account", name=name, email=email,  status_code=400)
+    else: 
+        return signupError(request=request, message="Email is already in use", name=name, email=email,  status_code=400)
 
 
 
@@ -134,20 +138,28 @@ def verifyPassword(plainPassword, hashedPassword):
     return passwordHasher.verify(plainPassword, hashedPassword)
 
 def lookForUser(email: str, password: str):
-    with Session(engine) as session:
-        statement = select(Users).where(Users.email == email)
-        results = session.exec(statement)
-        if results:
-            for user in results:
-                if verifyPassword(password, user.password_hash):
-                    return DatabaseUserHit.FULLHIT
-                else:
-                    return DatabaseUserHit.PARTHIT
+    try:
+        with Session(engine) as session:
+            statement = select(Users).where(Users.email == email)
+            results = session.exec(statement)
+            if results:
+                for user in results:
+                    if verifyPassword(password, user.password_hash):
+                        return DatabaseUserHit.FULLHIT
+                    else:
+                        return DatabaseUserHit.PARTHIT
+    except Exception as error:
+        print(error)
     return DatabaseUserHit.MISS
 
 def createUserAccount(name, email, passwordHash):
-    user = Users(name=name, email=email, password_hash=hashPassword(passwordHash))
-    with Session(engine) as session:
-        session.add(user)
-        session.commit()
-        session.refresh(user)
+    try:
+        user = Users(name=name, email=email, password_hash=hashPassword(passwordHash))
+        with Session(engine) as session:
+            session.add(user)
+            session.commit()
+            session.refresh(user)
+            return True
+    except Exception as error:
+        print(error)
+        return False
