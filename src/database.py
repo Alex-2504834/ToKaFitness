@@ -1,10 +1,20 @@
 from typing import Annotated
-from pathlib import Path
+from fastapi import Depends
+from sqlmodel import Session, SQLModel, create_engine
 
-from sqlmodel import Field, Session, SQLModel, create_engine, select
+from config import sqliteUrl
+from models.users import Users
 
-class Users(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    name: str
-    email: str
-    password_hash: str
+connectArgs = {"check_same_thread": False}
+engine = create_engine(sqliteUrl, connect_args=connectArgs)
+
+
+def createDatabaseAndTables():
+    SQLModel.metadata.create_all(engine)
+
+
+def getDatabaseSession():
+    with Session(engine) as session:
+        yield session
+
+SessionDep = Annotated[Session, Depends(getDatabaseSession)]

@@ -1,0 +1,16 @@
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+::selection {
+    background-color: var(--secondary);
+    color: var(--text);
+}

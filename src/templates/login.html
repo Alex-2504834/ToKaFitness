@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/loginCard.css') }}">
+{% endblock %}
+
 {% block content %}
 
 <section class="login-section">
@@ -14,10 +18,10 @@
         <form action="/login" method="post" id="login-form">
 
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" value="{{ email_value | default('') }}" required>
 
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" minlength="12" autocomplete="new-password" required>
+            <input type="password" id="password" name="password" minlength="12" autocomplete="current-password" required>
             
 
             <button type="submit" id="login-button" disabled>
@@ -28,9 +32,8 @@
     </div>
 </section>
 
+{% endblock %}
+
 {% block scripts %}
 <script src="{{ url_for('static', path='/js/login.js') }}" defer></script>
 {% endblock %}
-
-{% endblock %}
-

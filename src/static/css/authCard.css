@@ -1,0 +1,118 @@
+.login-section, .signup-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 0;
+}
+
+.login-card, .signup-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px var(--shadow);
+    box-sizing: border-box;
+}
+
+:is(.login-card, .signup-card) h2 {
+    margin: 0 0 25px;
+    text-align: center;
+    color: var(--text);
+    font-size: 28px;
+}
+
+:is(.login-card, .signup-card) form {
+    display: flex;
+    flex-direction: column;
+}
+
+:is(.login-card, .signup-card) label {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+:is(.login-card, .signup-card) input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface);
+    color: var(--text);
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+:is(.login-card, .signup-card) input:focus {
+    border-color: var(--secondary);
+}
+
+:is(.login-card, .signup-card) button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--button);
+    color: var(--button-text);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:is(.login-card, .signup-card) button:hover:not(:disabled) {
+    background-color: var(--button-hover);
+}
+
+:is(.login-card, .signup-card) button:disabled {
+    background-color: var(--border);
+    color: var(--text);
+    cursor: not-allowed;
+}
+
+:is(.login-card, .signup-card) .error-message {
+    padding: 12px;
+    margin: 0 0 20px;
+    border-radius: 8px;
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    font-size: 14px;
+}
+
+.signup-card .password-requirements {
+    background-color: var(--background);
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+}
+
+.signup-card .password-requirements p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.signup-card .password-requirements ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.signup-card .password-requirements li {
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.signup-card .password-requirements li.valid {
+    color: var(--success);
+}
+
+@media (max-width: 480px) {
+    .login-card, .signup-card {
+        padding: 20px;
+    }
+}

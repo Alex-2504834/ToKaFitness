@@ -1,7 +1,19 @@
-﻿body {
+body {
     margin: 0;
+    background-color: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
 }
 
 main {
     padding: 20px;
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 3px;
 }

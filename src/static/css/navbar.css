@@ -2,16 +2,93 @@ nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #91c3ef;
-    padding: 15px 25px;
+    flex-wrap: wrap;
+    gap: 16px;
+    background-color: var(--primary);
+    padding: 16px 25px;
+    border-bottom: 3px solid var(--secondary);
+    color: var(--nav-text);
 }
 
-.nav-links {
-    display: flex;
-    gap: 25px;
-}
-
-.nav-links a {
+nav .logo a {
     text-decoration: none;
-    color: #555;
+    color: var(--nav-text);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    white-space: nowrap;
+}
+
+nav .nav-links, nav .user-links, nav .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+nav .nav-links a, nav .user-links a {
+    text-decoration: none;
+    color: var(--nav-text);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+nav .nav-links a:hover, nav .user-links a:hover {
+    text-decoration: underline;
+}
+
+nav input, nav select {
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+nav .search-bar input {
+    width: 160px;
+}
+
+nav button, nav .user-links a[href="/signup"] {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--nav-text);
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+nav button:hover, nav .user-links a[href="/signup"]:hover {
+    opacity: 0.85;
+}
+
+nav #themeSelector {
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    nav {
+        justify-content: center;
+        padding: 15px;
+    }
+
+    nav .nav-links, nav .user-links, nav .search-bar {
+        justify-content: center;
+    }
+
+    nav .search-bar {
+        width: 100%;
+    }
+
+    nav .search-bar input {
+        flex: 1 1 120px;
+    }
 }

@@ -1,0 +1,95 @@
+:root, [data-theme="olive"] {
+    --primary: #323C32;
+    --secondary: #929783;
+    --background: #E5E2D9;
+    --surface: #F5F3ED;
+    --text: #20221F;
+    --text-muted: #62685D;
+    --nav-text: #E5E2D9;
+    --border: #C4C7BA;
+    --button: #323C32;
+    --button-text: #E5E2D9;
+    --button-hover: #465346;
+    color-scheme: light;
+    --error-bg: #FCE8E5;
+    --error-text: #8C2820;
+    --success: #28623A;
+    --shadow: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] {
+    --primary: #252525;
+    --secondary: #AAB49D;
+    --background: #252525;
+    --surface: #303030;
+    --text: #EEECE7;
+    --text-muted: #B6B8B1;
+    --nav-text: #EEECE7;
+    --border: #777874;
+    --button: #AAB49D;
+    --button-text: #252525;
+    --button-hover: #BFC9B3;
+    color-scheme: dark;
+    --error-bg: #492D2D;
+    --error-text: #FFD2CC;
+    --success: #B9D8A8;
+    --shadow: rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="navy"] {
+    --primary: #293847;
+    --secondary: #84939D;
+    --background: #EDE8DF;
+    --surface: #F8F5EF;
+    --text: #293847;
+    --text-muted: #596875;
+    --nav-text: #EDE8DF;
+    --border: #B8B2A7;
+    --button: #293847;
+    --button-text: #EDE8DF;
+    --button-hover: #3D5062;
+    color-scheme: light;
+    --error-bg: #FCE8E5;
+    --error-text: #8C2820;
+    --success: #28623A;
+    --shadow: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="oxblood"] {
+    --primary: #63332E;
+    --secondary: #A2988A;
+    --background: #E9E4D8;
+    --surface: #F7F4ED;
+    --text: #282624;
+    --text-muted: #71665D;
+    --nav-text: #E9E4D8;
+    --border: #A2988A;
+    --button: #63332E;
+    --button-text: #E9E4D8;
+    --button-hover: #80453F;
+    color-scheme: light;
+    --error-bg: #FCE8E5;
+    --error-text: #8C2820;
+    --success: #28623A;
+    --shadow: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="concrete"] {
+    --primary: #242321;
+    --secondary: #8C857B;
+    --background: #D2C9BA;
+    --surface: #F3F0E9;
+    --text: #242321;
+    --text-muted: #655F57;
+    --nav-text: #F3F0E9;
+    --border: #B5ADA0;
+    --button: #242321;
+    --button-text: #F3F0E9;
+    --button-hover: #484541;
+    color-scheme: light;
+    --error-bg: #FCE8E5;
+    --error-text: #8C2820;
+    --success: #28623A;
+    --shadow: rgba(0, 0, 0, 0.08);
+}
+
