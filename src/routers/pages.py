@@ -15,9 +15,9 @@ def book(request: Request):
     return templates.TemplateResponse(request=request, name="index.html", context={"title": "Book"})
 
 
-@router.get("/advice")
-def advice(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Advice"})
+@router.get("/fitness")
+def fitness(request: Request):
+    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Health and Fitness"})
 
 
 @router.get("/posts")
