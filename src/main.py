@@ -20,8 +20,20 @@ from sqlmodel import Field, Session, SQLModel, create_engine, select
 
 from database import Users
 
+import jwt
+import os
+from dotenv import load_dotenv
+
+from datetime import datetime, timedelta, timezone
+from jwt.exceptions import InvalidTokenError
+
 folder = Path(__file__).resolve().parent
 
+load_dotenv(folder / ".env")
+
+SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 sqliteFileName = str(folder / "database.db")
 sqliteUrl = f"sqlite:///{sqliteFileName}"
@@ -84,7 +96,7 @@ async def explore(request: Request):
 
 @app.get("/login")
 async def login(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Login"})
+    return templates.TemplateResponse(request=request, name="login.html", context={"title": "Login"})
 
 @app.get("/signup")
 async def signup(request: Request):
@@ -127,9 +139,83 @@ async def createAccount(request: Request, name: str = Form(...), email: str = Fo
 
 
 
+@app.post("/login")
+async def loginUserIn(request: Request, email: str = Form(...), password: str = Form(...)):
+    result = lookForUser(email, password)
+
+    if result == DatabaseUserHit.MISS:
+        return loginError(request=request, message="Could not find account", email=email, status_code=400)
+    
+    if result == DatabaseUserHit.PARTHIT:
+        return loginError(request=request, message="Incorrect email or password", email=email, status_code=400)
+
+    user = getUserByEmail(email)
+
+    return createLoginResponse(user.id)
+
+
+@app.post("/logout")
+async def logoutUser():
+    return createLogoutResponse()
+
+
+def createAccessToken(userId: int):
+    expiry = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload = {"sub": str(userId), "exp": expiry}
+
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+def decodeAccessToken(token: str):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["sub", "exp"]})
+        return int(payload["sub"])
+
+    except (InvalidTokenError, ValueError):
+        return None
+
+
+def createLoginResponse(userId: int):
+    token = createAccessToken(userId)
+
+    reponse = RedirectResponse(url="/", status_code=303)
+
+    reponse.set_cookie(key="access_token", value=token, httponly=True, secure=False, samesite="lax", max_age=ACCESS_TOKEN_EXPIRE_MINUTES*60)
+
+    return reponse
+
+
+def createLogoutResponse():
+    reponse = RedirectResponse(url="/login", status_code=303)
+
+    reponse.delete_cookie(key="access_token")
+    return reponse
+
+def getUserByEmail(email: str):
+    with Session(engine) as session:
+        statement = select(Users).where(Users.email == email)
+        return session.exec(statement).first()
+
+
 def signupError(request: Request, message: str, name: str = "", email: str = "", status_code: int = 400):
     return templates.TemplateResponse(request=request, name="signup.html", context={"error": message, "name_value": name, "email_value": email}, status_code=status_code)
 
+def loginError(request: Request, message: str = "", email: str = "", status_code: int = 400):
+    return templates.TemplateResponse(request=request, name="login.html", context={"error": message, "email_value": email}, status_code=status_code)
+
+def getCurrentUser(request: Request, session: SessionDep):
+    token = request.cookies.get("access_token")
+
+    if not token:
+        return None
+
+    userId = decodeAccessToken(token)
+
+    if userId is None:
+        return None
+
+    return session.get(Users, userId)
+
+CurrentUserDep = Annotated[Users | None, Depends(getCurrentUser)]
 
 def hashPassword(password: str):
     return passwordHasher.hash(password)
@@ -154,7 +240,7 @@ def lookForUser(email: str, password: str):
 
 def createUserAccount(name, email, passwordHash):
     try:
-        user = Users(name=name, email=email, password_hash=hashPassword(passwordHash))
+        user = Users(name=name, email=email, password_hash=passwordHash)
         with Session(engine) as session:
             session.add(user)
             session.commit()
@@ -163,3 +249,17 @@ def createUserAccount(name, email, passwordHash):
     except Exception as error:
         print(error)
         return False
+
+
+
+    
+@app.get("/test-auth")
+async def testAuth(user: CurrentUserDep):
+    if user is None:
+        return {"loggedIn": False}
+
+    return {
+        "loggedIn": True,
+        "userId": user.id,
+        "name": user.name
+    }
