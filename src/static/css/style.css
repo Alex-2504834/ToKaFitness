@@ -9,6 +9,10 @@ main {
     padding: 20px;
 }
 
+footer {
+    padding: 20px;
+}
+
 button, input, select {
     font-family: inherit;
 }
