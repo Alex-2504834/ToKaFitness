@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="olive">
+<html lang="en" data-theme="{{ theme | default('olive') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css')}}">
     <link rel="stylesheet" href="{{ url_for('static', path='/css/navbar.css')}}">
     <link rel="stylesheet" href="{{ url_for('static', path='/css/footer.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/accountDropdown.css') }}">
 
     {% block styles %}
     {% endblock %}
@@ -23,7 +24,7 @@
     </main>
     {% include "components/footer.html" %}
 
-    <script src="{{ url_for('static', path='/js/theme.js') }}"></script>
+    <script src="{{ url_for('static', path='/js/accountDropdown.js') }}"></script>
     {% block script %}
     {% endblock %}
 </body>

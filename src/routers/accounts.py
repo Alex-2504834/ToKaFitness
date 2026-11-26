@@ -11,12 +11,17 @@ router = APIRouter()
 
 
 @router.get("/login")
-def login(request: Request):
+def login(request: Request, user: CurrentUserDep):
+    if user is not None:
+        return RedirectResponse(url="/", status_code=303)
+
     return templates.TemplateResponse(request=request, name="login.html", context={"title": "Login"})
 
-
 @router.get("/signup")
-def signup(request: Request):
+def signup(request: Request, user: CurrentUserDep):
+    if user is not None:
+        return RedirectResponse(url="/", status_code=303)
+
     return templates.TemplateResponse(request=request, name="signup.html", context={"title": "Sign-up"})
 
 
@@ -32,8 +37,12 @@ def createAccount(request: Request, name: str = Form(...), email: str = Form(...
     if not createUserAccount(name=name, email=email, passwordHash=hashPassword(password)):
         return signupError(request=request, message="Could not create account", name=name, email=email, status_code=400)
 
-    return RedirectResponse(url="/login", status_code=303)
+    user = getUserByEmail(email)
 
+    if user is None:
+        return RedirectResponse(url="/login", status_code=303)
+
+    return createLoginResponse(user.id)
 
 @router.post("/login")
 def loginUserIn(request: Request, email: str = Form(...), password: str = Form(...)):

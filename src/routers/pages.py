@@ -38,3 +38,4 @@ def explore(request: Request):
 @router.get("/search")
 def search(request: Request, query: str = "", category: str = ""):
     return templates.TemplateResponse(request=request, name="index.html", context={"title": f"Search: {query}"})
+

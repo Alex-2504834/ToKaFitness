@@ -4,6 +4,7 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from config import sqliteUrl
 from models.users import Users
+from models.userSettings import UserSettings
 
 connectArgs = {"check_same_thread": False}
 engine = create_engine(sqliteUrl, connect_args=connectArgs)

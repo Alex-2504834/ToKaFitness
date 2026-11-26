@@ -1,0 +1,48 @@
+.settings-section {
+    max-width: 600px;
+    margin: 25px auto;
+}
+
+.settings-card {
+    padding: 25px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px var(--shadow);
+}
+
+.settings-card h3 {
+    margin-top: 0;
+}
+
+.settings-card p {
+    color: var(--text-muted);
+}
+
+.settings-card .theme-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.settings-card select {
+    padding: 12px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.settings-card button {
+    padding: 12px;
+    background-color: var(--button);
+    color: var(--button-text);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-card button:hover {
+    background-color: var(--button-hover);
+}

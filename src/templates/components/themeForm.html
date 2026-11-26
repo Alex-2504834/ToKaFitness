@@ -1,0 +1,11 @@
+<form action="{{ url_for('changeTheme') }}" method="post" class="theme-form">
+    {% include "components/csrf.html" %}
+    <label for="{{ themeSelectorId }}">Appearance</label>
+    <select id="{{ themeSelectorId }}" name="theme" onchange="this.form.requestSubmit()">
+        <option value="olive"{% if theme == "olive" %} selected{% endif %}>Olive &amp; Chalk</option>
+        <option value="dark"{% if theme == "dark" %} selected{% endif %}>Graphite &amp; Sage</option>
+        <option value="navy"{% if theme == "navy" %} selected{% endif %}>Washed Navy &amp; Cream</option>
+        <option value="oxblood"{% if theme == "oxblood" %} selected{% endif %}>Oxblood &amp; Oat</option>
+        <option value="concrete"{% if theme == "concrete" %} selected{% endif %}>Concrete &amp; Off-Black</option>
+    </select>
+</form>

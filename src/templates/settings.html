@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="settings-section">
+    <h2>Account Settings</h2>
+    <div class="settings-card">
+        <h3>Appearance</h3>
+        <p>Choose your preferred website theme.</p>
+        {% with themeSelectorId="settingsThemeSelector", returnPage="settings" %}
+            {% include "components/themeForm.html" %}
+        {% endwith %}
+    </div>
+</section>
+{% endblock %}

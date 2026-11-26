@@ -1,27 +1,34 @@
-<footer class="page-footer">
-    <div>
-        <h3>ToKaFitness</h3>
+<footer class="footer">
+    <div class="footer-content">
 
-        <a href="{{ url_for('posts') }}">Posts</a>
-        <a href="">Contact Us</a>
-        <a href="{{ url_for('login') }}">Login</a>
+        <div class="footer-brand">
+            <a href="/" class="footer-logo">ToKaFitness</a>
+            <p>Fitness made easy.</p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Explore</h3>
+            <a href="{{ url_for('book') }}">Book</a>
+            <a href="{{ url_for('fitness') }}">Health and Fitness</a>
+            <a href="{{ url_for('posts') }}">Posts</a>
+            <a href="{{ url_for('routine') }}">Routine</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Account</h3>
+        
+            {% if user %}
+                <a href="{{ url_for('profile') }}">My profile</a>
+                <a href="{{ url_for('settings') }}">Account settings</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}">Sign up</a>
+            {% endif %}
+        </div>
+
     </div>
 
-    <div>
-        <h3>Finding Us</h3>
-        <p>Some Address, City, Some Postcode</p>
+    <div class="footer-bottom">
+        <p>&copy; 2026 ToKa Fitness. All rights reserved.</p>
     </div>
-
-    <div>
-        <h3>
-            <a href="mailto:contact@toka.fitness">contact@toka.fitness</a>
-        </h3>
-    </div>
-
-    <div>
-        <p>
-            © ToKa Fitness 2026. All Rights Reserved.
-        </p>
-    </div>
-
 </footer>
