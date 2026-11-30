@@ -1,0 +1,17 @@
+<section class="home-section home-plans-section" aria-labelledby="home-plans">
+    <h2 id="home-plans">Make it your own</h2>
+    <div class="home-plans">
+        <article class="home-plan">
+            <img src="{{ url_for('static', path='/images/home/workout.png') }}" alt="Exercise equipment for strength training" loading="lazy">
+            <h3>Workout plans</h3>
+            <p>Build a workout plan that suits your goals and schedule.</p>
+            <a class="home-text-link" href="{{ url_for('routine') }}">Explore workout plans</a>
+        </article>
+        <article class="home-plan">
+            <img src="{{ url_for('static', path='/images/home/eating.png') }}" alt="A container of prepared food" loading="lazy">
+            <h3>Eating plans</h3>
+            <p>Plan your meals around your preferences and lifestyle.</p>
+            <p class="home-category">Coming soon</p>
+        </article>
+    </div>
+</section>

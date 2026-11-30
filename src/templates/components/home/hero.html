@@ -1,0 +1,15 @@
+<section class="home-hero" aria-labelledby="home-heading">
+    <div class="home-hero-copy">
+        {% if user %}
+            <h1 id="home-heading">Welcome back, {{ user.name }}.</h1>
+            <p class="home-welcome">Fitness made easy.</p>
+        {% else %}
+            <h1 id="home-heading">Fitness made easy.</h1>
+        {% endif %}
+        <p>Personal training, fitness advice and healthy living. Everything you need to support your training, in one place.</p>
+        <a class="home-button" href="#personal-training">Book a session</a>
+    </div>
+    <figure class="home-hero-photo">
+        <img src="{{ url_for('static', path='/images/home/hero.png') }}" alt="A personal trainer working with a client" width="2500" height="3748" fetchpriority="high">
+    </figure>
+</section>

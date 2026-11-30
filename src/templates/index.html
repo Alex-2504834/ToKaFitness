@@ -1,7 +1,20 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
+
+{% block styles %}
+{% if request.url.path == '/' %}
+<link rel="stylesheet" href="{{ url_for('static', path='/css/home.css') }}">
+{% endif %}
+{% endblock %}
+
 {% block content %}
-
-    <h1>Toka</h1>
-    <p>Fitness made easy</p>
-
+{% if request.url.path == '/' %}
+    <div class="home-page">
+        {% include "components/home/hero.html" %}
+        {% include "components/home/features.html" %}
+        {% include "components/home/plans.html" %}
+        {% include "components/home/getStarted.html" %}
+    </div>
+{% else %}
+    <h1>{{ title }}</h1>
+{% endif %}
 {% endblock %}
