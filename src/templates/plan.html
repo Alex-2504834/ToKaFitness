@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page">
+        <a href="/routine?kind={{ plan.kind }}">Back to plans</a>
+        <h1>{{ plan.name }}</h1>
+        <form class="content-filter" action="/routine/{{ plan.id }}/item" method="post">
+            {% include "components/csrf.html" %}
+            <label>
+                Day
+                <select name="day">
+                    {% for day in days %}
+                        <option>{{ day }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                {{ 'Exercise' if plan.kind == 'workout' else 'Meal' }}
+                <input name="name" maxlength="100" required>
+            </label>
+            <label>
+                {{ 'Sets, reps and weight' if plan.kind == 'workout' else 'Ingredients and portions' }}
+                <input name="details" maxlength="500" required>
+            </label>
+            <button>Add</button>
+        </form>
+        {% for day in days %}
+            <section class="day-section">
+                <h2>{{ day }}</h2>
+                {% for item in items if item.day == day %}
+                    <article class="content-row">
+                        <div>
+                            <strong>{{ item.name }}</strong>
+                            <p>{{ item.details }}</p>
+                        </div>
+                        <details>
+                            <summary>Edit</summary>
+                            <form class="content-form" action="/routine/{{ plan.id }}/item" method="post">
+                                {% include "components/csrf.html" %}
+                                <input type="hidden" name="itemId" value="{{ item.id }}">
+                                <label>
+                                    Day
+                                    <select name="day">
+                                        {% for option in days %}
+                                            <option {% if option == day %}selected{% endif %}>{{ option }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <label>
+                                    Name
+                                    <input name="name" value="{{ item.name }}" required>
+                                </label>
+                                <label>
+                                    Details
+                                    <input name="details" value="{{ item.details }}" required>
+                                </label>
+                                <button>Save</button>
+                            </form>
+                        </details>
+                        <form method="post" action="/routine/{{ plan.id }}/remove/{{ item.id }}">
+                            {% include "components/csrf.html" %}
+                            <button class="secondary-button">Remove</button>
+                        </form>
+                    </article>
+                {% else %}
+                    <p>Nothing planned.</p>
+                {% endfor %}
+            </section>
+        {% endfor %}
+        <form method="post" action="/routine/{{ plan.id }}/delete">
+            {% include "components/csrf.html" %}
+            <button class="secondary-button">Delete plan</button>
+        </form>
+    </section>
+{% endblock %}

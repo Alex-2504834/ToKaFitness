@@ -5,7 +5,8 @@ from services.auth import hashPassword
 from services.users import DatabaseUserHit, lookForUser, getUserByEmail, createUserAccount
 from utils.validation import validatePassword
 from utils.responses import templates, loginError, signupError, createLoginResponse, createLogoutResponse
-from dependencies import CurrentUserDep
+from dependencies import CurrentUserDep, RequiredUserDep
+from utils.guards import checkCsrf
 
 router = APIRouter()
 
@@ -27,6 +28,7 @@ def signup(request: Request, user: CurrentUserDep):
 
 @router.post("/signup")
 def createAccount(request: Request, name: str = Form(...), email: str = Form(...), password: str = Form(...), confirm_password: str = Form(...)):
+    email = email.strip().lower()
     error = validatePassword(password, confirm_password)
     if error:
         return signupError(request=request, message=error, name=name, email=email, status_code=400)
@@ -46,6 +48,7 @@ def createAccount(request: Request, name: str = Form(...), email: str = Form(...
 
 @router.post("/login")
 def loginUserIn(request: Request, email: str = Form(...), password: str = Form(...)):
+    email = email.strip().lower()
     result = lookForUser(email, password)
 
     if not (result == DatabaseUserHit.FULLHIT):
@@ -61,7 +64,8 @@ def loginUserIn(request: Request, email: str = Form(...), password: str = Form(.
 
 
 @router.post("/logout")
-def logoutUser():
+def logoutUser(request: Request, user: RequiredUserDep, csrfToken: str = Form(...)):
+    checkCsrf(request, csrfToken)
     return createLogoutResponse()
 
 

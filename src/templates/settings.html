@@ -1,18 +1,83 @@
 {% extends "base.html" %}
-
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', path='/css/settings.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
 {% endblock %}
-
 {% block content %}
-<section class="settings-section">
-    <h2>Account Settings</h2>
-    <div class="settings-card">
-        <h3>Appearance</h3>
-        <p>Choose your preferred website theme.</p>
-        {% with themeSelectorId="settingsThemeSelector", returnPage="settings" %}
-            {% include "components/themeForm.html" %}
-        {% endwith %}
-    </div>
-</section>
+    <section class="content-page">
+        <h1>Account settings</h1>
+        {% if error %}
+            <p role="alert">{{ error }}</p>
+        {% endif %}
+        <div class="settings-grid">
+            <div class="settings-column">
+                <section class="day-section">
+                    <h2>Appearance</h2>
+                    {% with themeSelectorId="settingsThemeSelector" %}
+                        {% include "components/themeForm.html" %}
+                    {% endwith %}
+                </section>
+                <section class="day-section">
+                    <h2>Accessibility</h2>
+                    <form class="content-form" action="/settings/accessibility" method="post">
+                        {% include "components/csrf.html" %}
+                        <label>
+                            Text size
+                            <select name="textSize">
+                                {% for size in ['normal', 'large', 'extra'] %}
+                                    <option value="{{ size }}" {% if preferences and preferences.text_size == size %}selected{% endif %}>{{ size | capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label>
+                            <input type="checkbox" name="highContrast" value="true" {% if preferences and preferences.high_contrast %}checked{% endif %}>
+                            High contrast
+                        </label>
+                        <label>
+                            <input type="checkbox" name="reducedMotion" value="true" {% if preferences and preferences.reduced_motion %}checked{% endif %}>
+                            Reduce motion
+                        </label>
+                        <button>Save accessibility settings</button>
+                    </form>
+                </section>
+            </div>
+            <div class="settings-column">
+                <section class="day-section">
+                    <h2>Personal information</h2>
+                    <p>{{ user.email }}</p>
+                    <form class="content-form" action="/settings/name" method="post">
+                        {% include "components/csrf.html" %}
+                        <label>
+                            Name
+                            <input name="name" value="{{ user.name }}" maxlength="100" required>
+                        </label>
+                        <button>Save name</button>
+                    </form>
+                </section>
+                <section class="day-section">
+                    <h2>Change password</h2>
+                    <form class="content-form" action="/settings/password" method="post">
+                        {% include "components/csrf.html" %}
+                        <label>
+                            Current password
+                            <input type="password" name="currentPassword" autocomplete="current-password" required>
+                        </label>
+                        <label>
+                            New password
+                            <input type="password" name="password" minlength="12" autocomplete="new-password" required>
+                        </label>
+                        <label>
+                            Confirm password
+                            <input type="password" name="confirm_password" minlength="12" autocomplete="new-password" required>
+                        </label>
+                        <button>Change password</button>
+                    </form>
+                </section>
+            </div>
+        </div>
+        <section class="day-section danger-section">
+            <h2>Delete account</h2>
+            <p>Permanently remove your account, bookings, plans, purchases and community activity.</p>
+            <a class="secondary-link" href="/settings/delete">Delete my account</a>
+        </section>
+    </section>
 {% endblock %}

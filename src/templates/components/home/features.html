@@ -4,20 +4,12 @@
         <a class="home-text-link" href="{{ url_for('fitness') }}">View all articles</a>
     </div>
     <div class="home-articles">
-        <article class="home-article">
-            <img src="{{ url_for('static', path='/images/home/strength.png') }}" alt="Dumbbells arranged on a gym rack" loading="lazy">
-            <p class="home-category">Training Preview</p>
-            <h3>Getting started with strength training</h3>
-        </article>
-        <article class="home-article">
-            <img src="{{ url_for('static', path='/images/home/nutrition.png') }}" alt="A bowl of colourful salad" loading="lazy">
-            <p class="home-category">Nutrition Preview</p>
-            <h3>Eating well on a budget</h3>
-        </article>
-        <article class="home-article">
-            <img src="{{ url_for('static', path='/images/home/recovery.png') }}" alt="A woman stretching on an exercise mat" loading="lazy">
-            <p class="home-category">Healthy living Preview</p>
-            <h3>Why recovery matters</h3>
-        </article>
+        {% for article in articles %}
+            <article class="home-article">
+                {% if article.image %}<img src="{{ url_for('static', path='/images/home/' ~ article.image) }}" alt="" loading="lazy">{% endif %}
+                <p class="home-category">{{ article.category | capitalize }} | Free</p>
+                <h3><a class="home-text-link" href="/fitness/{{ article.id }}">{{ article.title }}</a></h3>
+            </article>
+        {% else %}<p>No articles yet.</p>{% endfor %}
     </div>
 </section>

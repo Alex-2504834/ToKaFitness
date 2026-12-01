@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/calendar.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page booking-page">
+        <h1>Personal training</h1>
+        <div class="month-calendar panel">
+            <header class="month-toolbar">
+                <a class="secondary-link" href="/book?week={{ previous.isoformat() }}" aria-label="Previous month">&#8592;</a>
+                <h2>{{ start.strftime('%B %Y') }}</h2>
+                <a class="secondary-link" href="/book?week={{ following.isoformat() }}" aria-label="Next month">&#8594;</a>
+                <a href="/book">Today</a>
+            </header>
+            <div class="month-scroll">
+                <table class="month-grid" aria-label="Training calendar">
+                    <thead>
+                        <tr>
+                            {% for name in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+                                <th scope="col">{{ name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for days in schedule %}
+                            <tr>
+                                {% for day, entries in days %}
+                                    <td class="{% if day.month != start.month %}outside-month {% endif %}{% if day == selected %}selected-day {% endif %}{% if day == today %}today-day{% endif %}">
+                                        <a class="month-date" href="/book?week={{ day.isoformat() }}#daySessions" aria-label="{{ day.strftime('%A %d %B %Y') }}, {{ entries | length }} sessions" {% if day == today %}aria-current="date"{% endif %}>{{ day.day }}</a>
+                                        {% for item, remaining, booked in entries %}
+                                            <a class="month-event{% if booked %} booked-event{% endif %}" href="/book?week={{ day.isoformat() }}#session-{{ item.id }}">
+                                                <span>{{ (item.start_time | localTime).strftime('%H:%M') }}</span>
+                                                <strong>{{ item.name }}</strong>
+                                            </a>
+                                        {% endfor %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <section class="panel day-bookings" id="daySessions">
+            <h2>{{ selected.strftime('%A %d %B') }}</h2>
+            <div class="day-session-grid">
+                {% for item, remaining, booked in selectedSessions %}
+                    <article class="session-card" id="session-{{ item.id }}">
+                        <p class="content-meta">{{ (item.start_time | localTime).strftime('%H:%M') }} | {{ item.duration }} min</p>
+                        <h3>{{ item.name }}</h3>
+                        <p>£{{ '%.2f' | format(item.price_pence / 100) }}</p>
+                        <p>{{ 'Booked' if booked else (remaining ~ (' place left' if remaining == 1 else ' places left') if remaining else 'Fully booked') }}</p>
+                        {% if booked %}
+                            <form action="/book/{{ item.id }}/cancel" method="post">
+                                {% include "components/csrf.html" %}
+                                <button class="secondary-button">Cancel booking</button>
+                            </form>
+                        {% elif remaining and user %}
+                            <form action="/book/{{ item.id }}" method="post">
+                                {% include "components/csrf.html" %}
+                                <button>Book session</button>
+                            </form>
+                        {% elif remaining %}
+                            <a class="button-link" href="/login">Login to book</a>
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <p>No available sessions on this date.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+{% endblock %}

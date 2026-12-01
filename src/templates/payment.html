@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page checkout-page">
+        <a class="back-link" href="/checkout?articleId={{ article.id if article else 0 }}">Back to access options</a>
+        <h1>Checkout</h1>
+        <div class="reading-layout payment-layout">
+            <section class="panel">
+                <h2>Your details</h2>
+                <div class="payment-detail">
+                    <span>Name</span>
+                    <strong>{{ user.name }}</strong>
+                </div>
+                <div class="payment-detail">
+                    <span>Email</span>
+                    <strong>{{ user.email }}</strong>
+                </div>
+                <hr>
+                <h2>Payment</h2>
+                <p>This checkout is a preview. No card details are required and no charges are made.</p>
+                <form action="/checkout" method="post" class="content-form">
+                    {% include "components/csrf.html" %}
+                    <input type="hidden" name="choice" value="{{ choice }}">
+                    <input type="hidden" name="articleId" value="{{ article.id if article else 0 }}">
+                    <button>{{ 'Confirm membership' if choice == 'subscription' else 'Confirm purchase' }}</button>
+                </form>
+            </section>
+            <aside class="panel order-summary">
+                <h2>Order summary</h2>
+                <p>{{ article.title if choice == 'article' else 'ToKa monthly membership' }}</p>
+                {% if choice == 'subscription' %}
+                    <p class="content-meta">£{{ '%.2f' | format(monthlyPrice / 100) }} per month</p>
+                    <p class="content-meta">Next scheduled payment: {{ (billingDate | localTime).strftime('%d %B %Y') }}</p>
+                {% else %}
+                    <p class="content-meta">One-time purchase</p>
+                {% endif %}
+                <hr>
+                <div class="payment-detail">
+                    <strong>Order total</strong>
+                    <strong>£{{ '%.2f' | format(price / 100) }}</strong>
+                </div>
+            </aside>
+        </div>
+    </section>
+{% endblock %}

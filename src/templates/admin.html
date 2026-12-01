@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page">
+        <h1>Administration</h1>
+        <div class="admin-summary">
+            <a class="panel" href="#adminArticles"><strong>{{ articles | length }}</strong><span>Articles</span></a>
+            <a class="panel" href="#adminSessions"><strong>{{ sessions | length }}</strong><span>Training sessions</span></a>
+            <a class="panel" href="#adminSessions"><strong>{{ bookings | length }}</strong><span>Bookings</span></a>
+        </div>
+        <div class="settings-grid">
+            <section class="settings-column" id="adminArticles">
+                <h2>Articles</h2>
+        {% for item in [none] + (articles | list) %}
+            <details class="day-section" {% if not item %}open{% endif %}>
+                <summary>{{ item.title if item else 'Create article' }}</summary>
+                <form class="content-form" action="/admin/article" method="post">
+                    {% include "components/csrf.html" %}
+                    <input type="hidden" name="articleId" value="{{ item.id if item else 0 }}">
+                    <label>
+                        Title
+                        <input name="title" value="{{ item.title if item else '' }}" required>
+                    </label>
+                    <label>
+                        Category
+                        <select name="category">
+                            {% for category in ['fitness','nutrition','recovery'] %}
+                                <option {% if item and item.category == category %}selected{% endif %}>{{ category }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        Summary
+                        <textarea name="summary" required>{{ item.summary if item else '' }}</textarea>
+                    </label>
+                    <label>
+                        Article
+                        <textarea name="body" rows="8" required>{{ item.body if item else '' }}</textarea>
+                    </label>
+                    <label>
+                        Price in pence (0 for free)
+                        <input type="number" name="price" min="0" value="{{ item.price_pence if item else 0 }}" required>
+                    </label>
+                    <button>Save article</button>
+                </form>
+                {% if item %}
+                    <form action="/admin/article/{{ item.id }}/delete" method="post">
+                        {% include "components/csrf.html" %}
+                        <button class="secondary-button">Delete article</button>
+                    </form>
+                {% endif %}
+            </details>
+        {% endfor %}
+            </section>
+            <section class="settings-column" id="adminSessions">
+                <h2>Training sessions</h2>
+                <div class="panel">
+        <form class="content-form" action="/admin/session" method="post">
+            {% include "components/csrf.html" %}
+            <label>
+                Name
+                <input name="name" required>
+            </label>
+            <label>
+                Start
+                <input name="start" type="datetime-local" required>
+            </label>
+            <label>
+                Duration in minutes
+                <input type="number" name="duration" min="15" max="180" value="60" required>
+            </label>
+            <label>
+                Capacity
+                <input type="number" name="capacity" min="1" value="1" required>
+            </label>
+            <label>
+                Price in pence
+                <input type="number" name="price" min="0" value="3000" required>
+            </label>
+            <button>Add session</button>
+        </form>
+                </div>
+        {% for item in sessions %}
+            <div class="content-row">
+                <p>{{ item.name }} | {{ (item.start_time | localTime).strftime('%d %B %Y, %H:%M') }} | {{ bookings | selectattr('session_id', 'equalto', item.id) | list | length }}/{{ item.capacity }} booked</p>
+            </div>
+        {% endfor %}
+            </section>
+        </div>
+    </section>
+{% endblock %}

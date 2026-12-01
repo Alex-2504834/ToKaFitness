@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page community-page">
+        <h1>Community</h1>
+        <div class="community-layout">
+            <div class="community-feed">
+                {% if user %}
+                    <form class="panel composer" action="/posts" method="post" enctype="multipart/form-data">
+                        {% include "components/csrf.html" %}
+                        <div class="member-line">
+                            {% with avatarImage=profilePicture, avatarName=user.name %}
+                                {% include "components/avatar.html" %}
+                            {% endwith %}
+                            <label for="postBody">Share an update</label>
+                        </div>
+                        <div class="editor-toolbar" aria-label="Post formatting">
+                            <button type="button" class="secondary-button" data-format="**" aria-label="Bold"><strong>B</strong></button>
+                            <button type="button" class="secondary-button" data-format="*" aria-label="Italic"><em>I</em></button>
+                            <button type="button" class="secondary-button" data-format="__" aria-label="Underline"><u>U</u></button>
+                            <button type="button" class="secondary-button" data-format="~~" aria-label="Strikethrough"><s>S</s></button>
+                            <button type="button" class="secondary-button" id="insertPostImage">Insert image</button>
+                        </div>
+                        <textarea id="postBody" name="body" placeholder="What have you been working on?" maxlength="2000"></textarea>
+                        <div id="postUploads" hidden></div>
+                        <p id="postEditorError" role="status"></p>
+                        <section class="editor-preview" aria-label="Post preview">
+                            <h3>Preview</h3>
+                            <div id="postPreview"></div>
+                        </section>
+                        <div class="composer-actions"><button>Post update</button></div>
+                    </form>
+                {% else %}
+                    <div class="panel"><p><a href="/login">Login</a> to join the conversation.</p></div>
+                {% endif %}
+                {% for post in entries %}
+                    {% set postLikes = likes | selectattr('post_id', 'equalto', post.id) | list %}
+                    {% set replies = comments | selectattr('post_id', 'equalto', post.id) | list %}
+                    <article class="panel social-post" id="post-{{ post.id }}">
+                        <header class="member-line">
+                            {% with avatarImage=pictures.get(post.user_id), avatarName=names.get(post.user_id, 'Member') %}
+                                {% include "components/avatar.html" %}
+                            {% endwith %}
+                            <div class="member-info">
+                                <strong>{{ names.get(post.user_id, 'Member') }}</strong>
+                                <p class="content-meta">{{ (post.created_at | localTime).strftime('%d %B %Y, %H:%M') }}</p>
+                            </div>
+                            {% if user and user.id == post.user_id %}
+                                <form class="post-delete" action="/posts/{{ post.id }}/delete" method="post">
+                                    {% include "components/csrf.html" %}
+                                    <button class="secondary-button">Delete</button>
+                                </form>
+                            {% endif %}
+                        </header>
+                        <div class="post-body">
+                            {% for part in postParts[post.id] %}
+                                {% if part.position is defined %}
+                                    <img class="post-image" src="/posts/{{ post.id }}/image/{{ part.position }}" alt="{{ part.alt }}" loading="lazy">
+                                {% else %}
+                                    <div>{{ part.text | formatPost }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% if post.id in postImages %}
+                            <img class="post-image" src="/posts/{{ post.id }}/image" alt="{{ postImages[post.id] }}" loading="lazy">
+                        {% endif %}
+                        <div class="post-counts">
+                            <span>{{ postLikes | length }} likes</span>
+                            <span>{{ replies | length }} comments</span>
+                        </div>
+                        <div class="post-actions">
+                            {% if user %}
+                                {% set liked = postLikes | selectattr('user_id', 'equalto', user.id) | list %}
+                                <form action="/posts/{{ post.id }}/like" method="post">
+                                    {% include "components/csrf.html" %}
+                                    <button class="secondary-button" aria-pressed="{{ 'true' if liked else 'false' }}">{{ 'Unlike' if liked else 'Like' }}</button>
+                                </form>
+                            {% endif %}
+                            <a href="#replies-{{ post.id }}">Comments</a>
+                        </div>
+                        <section class="post-replies" id="replies-{{ post.id }}" aria-label="Comments">
+                            {% for comment in replies %}
+                                <div class="comment-line">
+                                    {% with avatarImage=pictures.get(comment.user_id), avatarName=names.get(comment.user_id, 'Member') %}
+                                        {% include "components/avatar.html" %}
+                                    {% endwith %}
+                                    <div class="comment-bubble">
+                                        <strong>{{ names.get(comment.user_id, 'Member') }}</strong>
+                                        <p>{{ comment.body }}</p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            {% if user %}
+                                <form class="reply-form" action="/posts/{{ post.id }}/comment" method="post">
+                                    {% include "components/csrf.html" %}
+                                    <input name="body" aria-label="Write a comment" placeholder="Write a comment" maxlength="1000" required>
+                                    <button>Reply</button>
+                                </form>
+                            {% endif %}
+                        </section>
+                    </article>
+                {% else %}
+                    <div class="panel"><h2>No posts yet</h2><p>Start the conversation by sharing your training progress.</p></div>
+                {% endfor %}
+            </div>
+            <aside class="community-sidebar">
+                {% if user %}
+                    <section class="panel community-member">
+                        {% with avatarImage=profilePicture, avatarName=user.name %}
+                            {% include "components/avatar.html" %}
+                        {% endwith %}
+                        <h2>{{ user.name }}</h2>
+                        <a href="/profile">View my profile</a>
+                    </section>
+                {% endif %}
+                <section class="panel">
+                    <h2>Community</h2>
+                    <p>Share your workouts, ask questions and support other members.</p>
+                    <p class="content-meta">Keep posts respectful and avoid sharing personal information.</p>
+                </section>
+            </aside>
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', path='/js/postEditor.js') }}" defer></script>
+{% endblock %}

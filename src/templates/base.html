@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ theme | default('olive') }}">
+<html lang="en" data-theme="{{ theme | default('olive') }}" data-text-size="{{ preferences.text_size if preferences else 'normal' }}" data-contrast="{{ 'high' if preferences and preferences.high_contrast else 'normal' }}" data-motion="{{ 'reduced' if preferences and preferences.reduced_motion else 'normal' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,15 +17,16 @@
 
 </head>
 <body>
+    <a class="skip-link" href="#mainContent">Skip to content</a>
     {% include "components/navbar.html" %}
-    <main>
+    <main id="mainContent" tabindex="-1">
         {% block content %}
         {% endblock %}
     </main>
     {% include "components/footer.html" %}
 
     <script src="{{ url_for('static', path='/js/accountDropdown.js') }}"></script>
-    {% block script %}
-    {% endblock %}
+    {% block script %}{% endblock %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

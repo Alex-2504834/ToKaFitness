@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page">
+        <section class="panel danger-section">
+            <h1>Delete account</h1>
+            <p>This permanently removes your account, purchases, membership, bookings, plans, profile picture, posts, comments and likes. It cannot be undone.</p>
+            {% if error %}
+                <p role="alert">{{ error }}</p>
+            {% endif %}
+            <form class="content-form" action="/settings/delete" method="post">
+                {% include "components/csrf.html" %}
+                <label for="deletePassword">Current password</label>
+                <input id="deletePassword" type="password" name="password" autocomplete="current-password" required>
+                <label><input type="checkbox" name="confirm" value="true" required> I understand this is permanent.</label>
+                <button class="danger-button">Permanently delete account</button>
+            </form>
+            <a href="/settings">Cancel</a>
+        </section>
+    </section>
+{% endblock %}

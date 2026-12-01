@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page">
+        <a class="back-link" href="/fitness">Back to health and fitness</a>
+        <div class="reading-layout">
+            <article class="panel reading-page">
+                <p class="content-meta">{{ article.category | capitalize }}</p>
+                <h1>{{ article.title }}</h1>
+                <p class="article-intro">{{ article.summary }}</p>
+                {% if article.image %}
+                    <img src="{{ url_for('static', path='/images/home/' ~ article.image) }}" alt="">
+                {% endif %}
+                {% if unlocked %}
+                    <div class="article-body">{{ article.body }}</div>
+                {% else %}
+                    <section class="paywall">
+                        <h2>Continue reading</h2>
+                        <p>Purchase this article or become a member to read the full guide.</p>
+                        <a class="button-link" href="/checkout?articleId={{ article.id }}">View access options</a>
+                    </section>
+                {% endif %}
+            </article>
+            <aside class="panel article-sidebar">
+                <h2>Article access</h2>
+                {% if unlocked %}
+                    <p>{{ 'Free article' if not article.price_pence else 'Full access' }}</p>
+                {% else %}
+                    <p class="checkout-price">£{{ '%.2f' | format(article.price_pence / 100) }}</p>
+                    <a class="button-link" href="/checkout?articleId={{ article.id }}">Get access</a>
+                {% endif %}
+                {% if user %}
+                    <form action="/fitness/{{ article.id }}/save" method="post">
+                        {% include "components/csrf.html" %}
+                        <button class="secondary-button">{{ 'Remove bookmark' if saved else 'Save article' }}</button>
+                    </form>
+                {% endif %}
+                <hr>
+                <h2>ToKa membership</h2>
+                <p>Read the entire premium library with a monthly membership.</p>
+                <a href="/checkout">View membership</a>
+            </aside>
+        </div>
+    </section>
+{% endblock %}

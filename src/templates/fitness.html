@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page">
+        <div class="library-heading">
+            <h1>{{ title }}</h1>
+            <a class="secondary-link" href="/checkout">View membership</a>
+        </div>
+        <form class="content-filter" action="/fitness" method="get">
+            <label>
+                Search articles
+                <input name="query" value="{{ query }}" type="search">
+            </label>
+            <label>
+                Category
+                <select name="category">
+                    <option value="">All</option>
+                    {% for value in ['fitness', 'nutrition', 'recovery'] %}
+                        <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ value | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Access
+                <select name="access">
+                    <option value="">All</option>
+                    <option value="free" {% if access == 'free' %}selected{% endif %}>Free</option>
+                    <option value="paid" {% if access == 'paid' %}selected{% endif %}>Paid</option>
+                </select>
+            </label>
+            <button>Filter</button>
+        </form>
+        <div class="article-grid">
+            {% for article in articles %}
+                {% include "components/articleCard.html" %}
+            {% else %}
+                <p>No articles found.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

@@ -5,15 +5,19 @@ from fastapi.templating import Jinja2Templates
 from config import folder, ACCESS_TOKEN_EXPIRE_MINUTES, SECURE_COOKIES
 from services.auth import createAccessToken
 from config import DEFAULT_THEME
+from utils.dates import localTime
+from utils.postFormatting import formatPost
 from utils.csrf import getThemeCsrfToken
 from urllib.parse import urlsplit
 
 def userContext(request: Request):
     user = getattr(request.state, "user", None)
-    return {"user": user, "theme": getattr(request.state, "theme", DEFAULT_THEME), "themeCsrfToken": getThemeCsrfToken(request) if user is not None else ""}
+    return {"profilePicture": getattr(request.state, "profilePicture", None), "preferences": getattr(request.state, "preferences", None), "isAdmin": getattr(request.state, "isAdmin", False), "user": user, "theme": getattr(request.state, "theme", DEFAULT_THEME), "themeCsrfToken": getThemeCsrfToken(request) if user is not None else ""}
 
 
 templates = Jinja2Templates(directory=str(folder / "templates"), context_processors=[userContext])
+templates.env.filters["localTime"] = localTime
+templates.env.filters["formatPost"] = formatPost
 
 
 def createLoginResponse(userId: int):

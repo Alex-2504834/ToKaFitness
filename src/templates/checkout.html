@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page checkout-page">
+        <a class="back-link" href="{{ '/fitness/' ~ article.id if article else '/fitness' }}">Back to content</a>
+        <h1>Choose your access</h1>
+        <p>Read individual articles or get access to the entire content library.</p>
+        <div class="checkout-grid">
+            {% if article %}
+                <section class="panel checkout-option">
+                    <p class="content-meta">One-time purchase</p>
+                    <h2>{{ article.title }}</h2>
+                    <p>{{ article.summary }}</p>
+                    <p class="checkout-price">£{{ '%.2f' | format(article.price_pence / 100) }}</p>
+                    <p>Keep access to this article with your account.</p>
+                    {% if purchased or subscription %}
+                        <a class="button-link" href="/fitness/{{ article.id }}">Read article</a>
+                    {% else %}
+                        <a class="button-link" href="/checkout/payment?choice=article&amp;articleId={{ article.id }}">Continue to checkout</a>
+                    {% endif %}
+                </section>
+            {% endif %}
+            <section class="panel checkout-option subscription-option">
+                <p class="content-meta">Monthly membership</p>
+                <h2>ToKa membership</h2>
+                <p class="checkout-price">£{{ '%.2f' | format(price / 100) }} <small>/ month</small></p>
+                <ul>
+                    <li>Access to all premium articles</li>
+                    <li>Access to new premium content</li>
+                    <li>Cancel renewal whenever you like</li>
+                </ul>
+                {% if subscription %}
+                    <p>Access until {{ (subscription.expires_at | localTime).strftime('%d %B %Y') }}.</p>
+                    {% if subscription.auto_renew %}
+                        <a class="button-link" href="/profile">Manage membership</a>
+                    {% endif %}
+                {% else %}
+                    <p>Next scheduled payment: {{ (billingDate | localTime).strftime('%d %B %Y') }}</p>
+                {% endif %}
+                {% if not subscription or not subscription.auto_renew %}
+                    <a class="button-link" href="/checkout/payment?choice=subscription&amp;articleId={{ article.id if article else 0 }}">{{ 'Resume renewal' if subscription else 'Choose membership' }}</a>
+                {% endif %}
+            </section>
+        </div>
+        <p class="content-meta">Checkout preview. No payment details are collected and no charges are made.</p>
+    </section>
+{% endblock %}

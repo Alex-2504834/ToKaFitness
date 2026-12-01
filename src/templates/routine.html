@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
+{% block content %}
+    <section class="content-page">
+        <h1>My plans</h1>
+        <div class="content-tabs">
+            <a href="/routine?kind=workout" {% if kind == 'workout' %}aria-current="page"{% endif %}>Workout plans</a>
+            <a href="/routine?kind=eating" {% if kind == 'eating' %}aria-current="page"{% endif %}>Eating plans</a>
+        </div>
+        <form method="post" action="/routine" class="content-filter">
+            {% include "components/csrf.html" %}
+            <input type="hidden" name="kind" value="{{ kind }}">
+            <label>
+                Plan name
+                <input name="name" maxlength="100" required>
+            </label>
+            <button>Create plan</button>
+        </form>
+        {% for plan in plans %}
+            <article class="content-row">
+                <h2><a href="/routine/{{ plan.id }}">{{ plan.name }}</a></h2>
+            </article>
+        {% else %}
+            <p>No plans yet. Create one above.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

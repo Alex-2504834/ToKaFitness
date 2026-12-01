@@ -1,41 +1,25 @@
 from fastapi import APIRouter, Request
-
+from sqlmodel import select
+from database import SessionDep
+from models.content import Articles
 from utils.responses import templates
 
 router = APIRouter()
 
 
 @router.get("/")
-def home(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "ToKa Fitness"})
-
-
-@router.get("/book")
-def book(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Book"})
-
-
-@router.get("/fitness")
-def fitness(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Health and Fitness"})
-
-
-@router.get("/posts")
-def posts(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Posts"})
-
-
-@router.get("/routine")
-def routine(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Routine"})
+def home(request: Request, session: SessionDep):
+    articles = session.exec(select(Articles).where(Articles.price_pence == 0).order_by(Articles.id.desc()).limit(3)).all()
+    return templates.TemplateResponse(request=request, name="index.html", context={"title": "ToKa Fitness", "articles": articles})
 
 
 @router.get("/explore")
-def explore(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": "Explore"})
+def explore(request: Request, session: SessionDep):
+    return search(request, session)
 
 
 @router.get("/search")
-def search(request: Request, query: str = "", category: str = ""):
-    return templates.TemplateResponse(request=request, name="index.html", context={"title": f"Search: {query}"})
-
+def search(request: Request, session: SessionDep, query: str = "", category: str = ""):
+    articles = session.exec(select(Articles)).all()
+    articles = [article for article in articles if (not category or article.category == category) and query.lower() in (article.title + " " + article.summary).lower()]
+    return templates.TemplateResponse(request=request, name="fitness.html", context={"title": "Search results", "articles": articles, "query": query, "category": category, "access": ""})

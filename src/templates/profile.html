@@ -1,5 +1,86 @@
 {% extends "base.html" %}
-
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/content.css') }}">
+{% endblock %}
 {% block content %}
-<h2>My Profile</h2>
+    <section class="content-page">
+        <section class="panel profile-header">
+            <div class="member-line">
+                {% with avatarImage=profilePicture, avatarName=user.name %}
+                    {% include "components/avatar.html" %}
+                {% endwith %}
+                <div>
+                    <h1>{{ user.name }}</h1>
+                    <p>{{ user.email }}</p>
+                    <a href="/settings">Account settings</a>
+                </div>
+            </div>
+            <form class="content-form" action="/profile/picture" method="post" enctype="multipart/form-data">
+                {% include "components/csrf.html" %}
+                <label for="picture">Profile picture</label>
+                <input id="picture" name="picture" type="file" accept="image/jpeg,image/png,image/webp" required>
+                <p class="content-meta">JPEG, PNG or WebP. Maximum 5 MB.</p>
+                <button>Upload picture</button>
+            </form>
+            {% if profilePicture %}
+                <form action="/profile/picture/remove" method="post">
+                    {% include "components/csrf.html" %}
+                    <button class="secondary-button">Remove picture</button>
+                </form>
+            {% endif %}
+        </section>
+        <div class="profile-grid">
+            <section class="day-section">
+                <h2>Membership</h2>
+                {% if subscription %}
+                    <p>{{ 'Next scheduled payment' if subscription.auto_renew else 'Access ends' }}: {{ (subscription.expires_at | localTime).strftime('%d %B %Y') }}</p>
+                    {% if subscription.auto_renew %}
+                        <form action="/subscription/cancel" method="post">
+                            {% include "components/csrf.html" %}
+                            <button class="secondary-button">Cancel renewal</button>
+                        </form>
+                    {% else %}
+                        <a href="/checkout">Resume membership</a>
+                    {% endif %}
+                {% else %}
+                    <p>Unlock the full premium content library.</p>
+                    <a href="/checkout">View membership</a>
+                {% endif %}
+            </section>
+            <section class="day-section">
+                <h2>My bookings</h2>
+                {% for item in bookings %}
+                    <p>{{ item.name }} | {{ (item.start_time | localTime).strftime('%d %B %Y, %H:%M') }}</p>
+                {% else %}
+                    <p>No bookings.</p>
+                {% endfor %}
+                <a href="/book">View sessions</a>
+            </section>
+            <section class="day-section">
+                <h2>My plans</h2>
+                {% for plan in plans %}
+                    <p><a href="/routine/{{ plan.id }}">{{ plan.name }}</a></p>
+                {% else %}
+                    <p>No plans.</p>
+                {% endfor %}
+                <a href="/routine">Manage plans</a>
+            </section>
+            <section class="day-section">
+                <h2>Saved articles</h2>
+                {% for article in saved %}
+                    <p><a href="/fitness/{{ article.id }}">{{ article.title }}</a></p>
+                {% else %}
+                    <p>No saved articles.</p>
+                {% endfor %}
+            </section>
+            <section class="day-section">
+                <h2>Unlocked content</h2>
+                {% for article in purchased %}
+                    <p><a href="/fitness/{{ article.id }}">{{ article.title }}</a></p>
+                {% else %}
+                    <p>No unlocked content.</p>
+                {% endfor %}
+            </section>
+        </div>
+    </section>
 {% endblock %}
