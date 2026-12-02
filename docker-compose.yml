@@ -1,0 +1,28 @@
+services:
+  tokafitness:
+    build:
+      context: .
+    container_name: tokafitness
+    restart: unless-stopped
+
+    expose:
+      - "8000"
+
+    environment:
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:?Set JWT_SECRET_KEY}"
+      SECURE_COOKIES: "true"
+
+    volumes:
+      - tokafitness_data:/app/data
+      - tokafitness_uploads:/app/src/static/uploads
+
+    networks:
+      - proxy
+
+volumes:
+  tokafitness_data:
+  tokafitness_uploads:
+
+networks:
+  proxy:
+    external: true
